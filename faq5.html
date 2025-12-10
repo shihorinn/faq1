@@ -1,0 +1,1297 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>メンター専用サポートセンター</title>
+    <style>
+        /* --- 基本デザイン --- */
+        :root { --primary-color: #407591; --bg-color: #fff4ec; --text-color: #333; }
+        body { font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", sans-serif; margin: 0; padding: 0; background-color: var(--bg-color); color: var(--text-color); }
+        a { color: #407591; text-decoration: underline; word-break: break-all; }
+        
+        /* ヒーローエリア */
+        .hero { background: linear-gradient(135deg, #407591 0%, #407591 100%); color: white; padding: 50px 20px 90px; text-align: center; position: relative; }
+        .hero h1 { margin: 0 0 10px 0; font-size: 24px; }
+        .hero p { margin: 0 0 20px 0; opacity: 0.9; font-size: 14px; }
+        
+        /* フォームへのリンク（ヘッダー内） */
+        .hero-link { margin-top: 15px; font-size: 13px; }
+        .hero-link a { color: rgba(255, 255, 255, 0.9); text-decoration: underline; font-weight: bold; cursor: pointer; }
+        .hero-link a:hover { color: #fff; }
+
+        /* 検索ボックス */
+        .search-box { position: relative; max-width: 600px; margin: 0 auto; }
+        .search-input { width: 100%; padding: 15px 20px; font-size: 16px; border-radius: 50px; border: none; box-shadow: 0 4px 15px rgba(0,0,0,0.2); box-sizing: border-box; }
+        .search-input:focus { outline: none; ring: 2px solid #fff; }
+
+        /* カテゴリフィルターボタン */
+        .filter-container {
+            max-width: 900px; margin: -40px auto 20px; padding: 0 10px;
+            display: flex; flex-wrap: wrap; justify-content: center; gap: 8px;
+            position: relative; z-index: 10;
+        }
+        .filter-btn {
+            background: white; border: 1px solid #ddd; border-radius: 20px;
+            padding: 8px 16px; font-size: 13px; font-weight: bold; color: #555;
+            cursor: pointer; box-shadow: 0 2px 5px rgba(0,0,0,0.05); transition: all 0.2s;
+        }
+        .filter-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+        .filter-btn.active { background-color: #333; color: white; border-color: #333; }
+        
+        /* カテゴリ別のボタン色（アクティブ時） */
+        .filter-btn[data-cat="cat-ems"].active { background-color: #c0392b; border-color: #c0392b; }
+        .filter-btn[data-cat="cat-mtg"].active { background-color: #27ae60; border-color: #27ae60; }
+        .filter-btn[data-cat="cat-lec"].active { background-color: #16a085; border-color: #16a085; }
+        .filter-btn[data-cat="cat-career"].active { background-color: #2980b9; border-color: #2980b9; }
+        .filter-btn[data-cat="cat-event"].active { background-color: #f39c12; border-color: #f39c12; }
+        .filter-btn[data-cat="cat-reskill"].active { background-color: #8e44ad; border-color: #8e44ad; }
+
+
+        /* コンテンツエリア */
+        .container { max-width: 900px; margin: 0 auto; padding: 10px 20px 60px; }
+
+        /* カテゴリラベル */
+        .category-label { display: inline-block; padding: 4px 10px; border-radius: 4px; font-size: 11px; font-weight: bold; margin-bottom: 5px; color: white; margin-right: 5px;}
+        .cat-mtg { background-color: #27ae60; }     
+        .cat-lec { background-color: #16a085; }     
+        .cat-career { background-color: #2980b9; }  
+        .cat-event { background-color: #f39c12; }   
+        .cat-ems { background-color: #c0392b; }     
+        .cat-reskill { background-color: #8e44ad; } 
+
+        /* FAQリスト */
+        .faq-item { background: white; margin-bottom: 15px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); overflow: hidden; transition: transform 0.2s; }
+        .faq-item:hover { transform: translateY(-2px); }
+        .faq-question { padding: 20px; cursor: pointer; position: relative; font-weight: bold; display: flex; justify-content: space-between; align-items: center; line-height: 1.5; font-size: 15px; }
+        .faq-question::after { content: '+'; font-size: 20px; color: var(--primary-color); flex-shrink: 0; margin-left: 15px; }
+        .faq-item.active .faq-question::after { content: '-'; }
+        
+        .faq-answer { max-height: 0; overflow: hidden; background-color: #fafafa; padding: 0 20px; border-top: 1px solid #eee; transition: max-height 0.3s ease, padding 0.3s ease; color: #444; line-height: 1.8; font-size: 14px; white-space: pre-wrap; position: relative; }
+        .faq-item.active .faq-answer { max-height: 3000px; padding: 20px 20px 50px 20px; } /* コピーボタン用に下部余白確保 */
+
+        /* コピーボタン */
+        .copy-btn {
+            position: absolute; bottom: 10px; right: 10px;
+            background-color: #fff; border: 1px solid #ccc; color: #555;
+            padding: 5px 12px; font-size: 12px; border-radius: 4px; cursor: pointer;
+            display: flex; align-items: center; gap: 5px;
+        }
+        .copy-btn:hover { background-color: #f0f0f0; }
+        .copy-btn.copied { background-color: #27ae60; color: white; border-color: #27ae60; }
+
+        #no-result { text-align: center; display: none; color: #888; margin-top: 20px; }
+        
+        /* フッター */
+        .footer { text-align: center; font-size: 13px; color: #666; margin-top: 50px; border-top: 1px solid #ddd; padding-top: 30px; padding-bottom: 30px;}
+        .footer a { color: #666; font-weight: bold; text-decoration: underline; }
+        .footer a:hover { color: #0066cc; }
+    </style>
+</head>
+<body>
+
+    <div class="hero">
+        <h1>HerTech メンターサポートセンター</h1>
+        <p>キーワード検索、または下のカテゴリボタンを押してください</p>
+        <div class="search-box">
+            <input type="text" id="searchInput" class="search-input" placeholder="検索ワードを入力...">
+        </div>
+        <div class="hero-link">
+            <a href="https://docs.google.com/forms/d/e/1FAIpQLScsov9n8Na63XoNScAH-qJOkXAtlq9ElRlYlU8p8PxbSX8qNw/viewform?usp=publish-editor" target="_blank">
+                📝 FAQの修正・追加依頼はこちら
+            </a>
+        </div>
+    </div>
+
+    <div class="filter-container">
+        <button class="filter-btn active" data-cat="all">すべて表示</button>
+        <button class="filter-btn" data-cat="cat-ems">緊急対応</button>
+        <button class="filter-btn" data-cat="cat-mtg">面談</button>
+        <button class="filter-btn" data-cat="cat-lec">講義</button>
+        <button class="filter-btn" data-cat="cat-career">キャリア</button>
+        <button class="filter-btn" data-cat="cat-event">勉強会/イベント</button>
+        <button class="filter-btn" data-cat="cat-reskill">リスキリング</button>
+    </div>
+
+    <div class="container">
+
+<div class="faq-item" data-category="cat-ems">
+<div class="faq-question"><div><span class="category-label cat-ems">緊急対応</span>ネット環境がよくなさそうで、ほぼ音声が途切れ途切れでした。基本的にZoom開催だと思いますが、次回も同じ形でしたら他のビデオ通話ツールを試してもいいでしょうか。</div></div>
+<div class="faq-answer">大丈夫です。
+他ツールを使用して重いと感じる場合は、カメラOFFで対応してみてください。</div>
+</div>
+
+<div class="faq-item" data-category="cat-ems">
+<div class="faq-question"><div><span class="category-label cat-ems">緊急対応</span>キャンセル、返金はいつまで可能ですか。</div></div>
+<div class="faq-answer">何らかの事情で返金を希望された場合は、速やかにLINEにてご連絡いただくようお伝えください。</div>
+</div>
+
+<div class="faq-item" data-category="cat-ems">
+<div class="faq-question"><div><span class="category-label cat-ems">緊急対応</span>スケジュールリストの編集ができなくなりました。</div></div>
+<div class="faq-answer">GoogleChromeもしくはスプレッドシートにログインしてない可能性が高そうです。</div>
+</div>
+
+<div class="faq-item" data-category="cat-ems">
+<div class="faq-question"><div><span class="category-label cat-ems">緊急対応</span>当日の面談中のトラブルや受講生の遅刻・無断キャンセルついて教えてください。</div></div>
+<div class="faq-answer">① 面談予定の受講生が時間なっても参加しない場合は、直接LINEにて連絡ください。（日程変更についても直接連絡ください。）
+② 上記メッセージを送ったのち、10分経っても参加しない場合は、クローズのうえ、受講生に本日の面談のクローズ、キャンセルポリシー、再予約についての連絡をお願いいたします。
+③ 上記ご対応のうえ、完了報告の連絡をお願いいたします。</div>
+</div>
+
+<div class="faq-item" data-category="cat-ems">
+<div class="faq-question"><div><span class="category-label cat-ems">緊急対応</span>受講生が来ません。</div></div>
+<div class="faq-answer">① メンターからLINEに確認を入れてください。
+② 10分経過した場合はそのままクローズにしていただき、再調整依頼をしてください。
+⚫️待機いただいた場合は、キャンセルポリシーに則りお支払いとなりますのでご安心ください。</div>
+</div>
+
+<div class="faq-item" data-category="cat-ems">
+<div class="faq-question"><div><span class="category-label cat-ems">緊急対応</span>当日ドタキャンの場合</div></div>
+<div class="faq-answer">・5分経っても参加されない場合は、Lstepから一報を入れてください
+・その後＋5分（合計10分）まで待機いただき、参加されない場合は当日ドタキャンとして申し送りに記載してください
+
+▼記入の仕方
+申し送りに「❌ 当日キャンセル」と記載してください</div>
+</div>
+
+
+<div class="faq-item" data-category="cat-mtg">
+<div class="faq-question"><div><span class="category-label cat-mtg">面談</span>次回面談日が確定の場合、公式LINEからURLと日程送ればいいでしょうか。</div></div>
+<div class="faq-answer">それで問題ありません。</div>
+</div>
+
+<div class="faq-item" data-category="cat-mtg">
+<div class="faq-question"><div><span class="category-label cat-mtg">面談</span>【サポート体制】について、メンターの守備範囲は受講終了までの学習コーチングでよろしかったでしょうか？</div></div>
+<div class="faq-answer">こちらもメンターさんと受講生のタイプや希望によって提供内容は異なりますが、主に面談の中でメンターにご相談いただき、必要なサポートを受けていただいております。
+履歴書・職務経歴書の添削
+働き方・企業の探し方のサポート
+面接練習
+ポートフォリオへのアドバイス（こちらは必要に応じて勉強会促し）</div>
+</div>
+
+<div class="faq-item" data-category="cat-mtg">
+<div class="faq-question"><div><span class="category-label cat-mtg">面談</span>面談の回数を教えてください。</div></div>
+<div class="faq-answer">基本的に面談の回数は
+⚫️3ヶ月＋1ヶ月サポートの4ヶ月プラン：6回（初月2回程度、以降月1回ペース）
+⚫️6ヶ月＋1ヶ月サポートの7ヶ月プラン：9回（初月2回程度、以降月1回ペース）
+⚫️9ヶ月＋1ヶ月サポートの10ヶ月プラン：12回（初月2回程度、以降月1回ペース）
+4ヶ月プランの場合で、想定として受講生1人に対し卒業までトータル3.5h/4ヶ月の実施想定となります。
+メンタリングを希望された場合は、受講延長プランになりますがメンタリングを希望される内容によります。</div>
+</div>
+
+<div class="faq-item" data-category="cat-mtg">
+<div class="faq-question"><div><span class="category-label cat-mtg">面談</span>メンターさんだけに連絡がしたい場合はどうしたら良いでしょうか。</div></div>
+<div class="faq-answer">個人的な連絡はNGとしているので、面談の中で質問をしてくださいとお伝えください。
+LINEは運営も確認できるようになっていますが、基本的には「私（メンター）が見ているので、安心してね。」とお伝えください。
+運営だけにコンタクトを取る場合もLINEか、メールになります。
+報告してもらう意図をお伝えしておくといいかと思います。
+オンラインスクールの場合自分1人しかどこまでやったかがわからないというデメリットがあります。
+全然やってないと思っていても書き出してみたら案外たくさんやっていたということも多くあります。
+オンラインスクールは、それが表面に出さないとわからないので、あえて誰かに伝えることで
+言語化の練習になることと、ちゃんとやっているという自己認知、第三者から褒めてもらえることでモチベーションにつながります。
+ですので、報告することで緊張感を持って取り組みできるメリットがあります。</div>
+</div>
+
+<div class="faq-item" data-category="cat-mtg">
+<div class="faq-question"><div><span class="category-label cat-mtg">面談</span>LINEで取り組み報告してもらう意図を説明してください。</div></div>
+<div class="faq-answer">オンラインスクールの場合、自分自身のペースで取り組みできる一方で、どこまでやったかがわからないというデメリットもあります。
+全然できていないと思っていても、細かく書き出してみたら案外たくさんやっていたということも多くあります。
+オンラインスクールは、それが表面に出さないとわからないので、あえて誰かに伝えることで
+・言語化の練習になること
+・ちゃんとやっているという自己認知
+・第三者から褒めてもらえる など
+によってモチベーションアップにもつながります。</div>
+</div>
+
+<div class="faq-item" data-category="cat-mtg">
+<div class="faq-question"><div><span class="category-label cat-mtg">面談</span>なぜ取り組みをLINEで報告しなくてはいけないのでしょうか。
+スケジュールリストを更新すれば、LINE報告はしなくてもいいでしょうか。</div></div>
+<div class="faq-answer">大丈夫です。
+ある程度自走できるタイプであれば、ご質問とかある時に連絡いただければ問題ありません。</div>
+</div>
+
+
+<div class="faq-item" data-category="cat-lec">
+<div class="faq-question"><div><span class="category-label cat-lec">講義</span>チャットサポートの窓口はLINEですか。</div></div>
+<div class="faq-answer">・スタートで連絡をしたい場合
+→ Lstepから（＋質問ある時はチャネルトークへ〜と促しください！）
+・やり取りの延長から連絡する場合
+→ 続きから連絡できるのでチャネルトークでもOK
+＋別件で、面談の急ぎ連絡をしたい場合などはLstepからでOK！</div>
+</div>
+
+<div class="faq-item" data-category="cat-lec">
+<div class="faq-question"><div><span class="category-label cat-lec">講義</span>チャネルトークへの促し</div></div>
+<div class="faq-answer">現在チャットbot開始時はマイページの情報と紐づくようになっているため、名前とアドレス記入いただかない形になっております。
+受講生には事前配布の動画でご案内しているのですが、ログイン後、
+「チャットをはじめる」＞「受講準備報告」＞「ログインできました」
+にチェックを入れていただく様促しをお願いいたします😊🙏
+▼動画10:23～
+https://nimble-impala-3ed.notion.site/Step4-2329da95d48581f3ab26f18a680fac29</div>
+</div>
+
+<div class="faq-item" data-category="cat-lec">
+<div class="faq-question"><div><span class="category-label cat-lec">講義</span>カリキュラム通りに進めて、案件が取れるか心配です。</div></div>
+<div class="faq-answer">実践に近い形で取り組みできる参考動画（特にWebデザイン準備編）をしっかり取り組みするようにアドバイスしてください。
+ただし、
+・かなり難易度が上がること
+・マーケティング要素も含まれているため難しく感じること
+を事前に伝えていただくようお願い致します。
+
+並行して
+・1-3と4-1の任意課題にも取り組む
+・4-1の任意課題の冒頭で紹介しているクラウドソーシングについてのまとめサイトもしっかり確認する
+こちらについても説明をお願い致します。</div>
+</div>
+
+<div class="faq-item" data-category="cat-lec">
+<div class="faq-question"><div><span class="category-label cat-lec">講義</span>Photoshopで架空案件を１から作り上げることに難しさを感じています。</div></div>
+<div class="faq-answer">1からPhotoshopで作るのは機能に慣れていないと難しく感じられるかもしれません。
+例えばですが、ラフ画になる部分をCanvaで制作し、最終的な作り込みはPhotoshopで作る、という方法がおすすめです。
+Canvaの無料アカウントだとできることが限られてしまいますので、「もう少しこうしたい」といったところをPhotoshopで叶えるとスムーズにできるようになるかもしれません。</div>
+</div>
+
+<div class="faq-item" data-category="cat-lec">
+<div class="faq-question"><div><span class="category-label cat-lec">講義</span>ポートフォリオ作成について、勉強会などでも構成を相談して回答を頂いたものの、具体的にどういった構成で作成すればよいかイメージがつかないとのことで、参考にできるようなものがあれば欲しいのですが可能でしょうか。</div></div>
+<div class="faq-answer">こちらを共有してください。
+https://liginc.co.jp/456044</div>
+</div>
+
+<div class="faq-item" data-category="cat-lec">
+<div class="faq-question"><div><span class="category-label cat-lec">講義</span>CanvaやPhotoshopのソフトをダウンロードする必要はありますか。</div></div>
+<div class="faq-answer">動画の中で説明がありますので、見ていただくようご案内ください。
+Photoshopは任意講座ですので、絶対ダウンロードしなければならないということはありません。</div>
+</div>
+
+<div class="faq-item" data-category="cat-lec">
+<div class="faq-question"><div><span class="category-label cat-lec">講義</span>PCが古いのか、Canvaのピッカーが出てきませんでした。
+PCが古いと出てこないことはありますか。</div></div>
+<div class="faq-answer">カラーピッカー出てこないのは、GoogleChromeで取り組みしていない可能性がありそうです。
+MacであればおそらくSafariで取り組んでいると思いますので、GoogleChromeでCanvaを使ってみてくださいとお伝えください。</div>
+</div>
+
+<div class="faq-item" data-category="cat-lec">
+<div class="faq-question"><div><span class="category-label cat-lec">講義</span>講義動画は、ダウンロードしてオフラインで見ることは可能ですか。</div></div>
+<div class="faq-answer">ダウンロードは出来ません。
+代わりに受講終了後＋180日間動画視聴が可能です。</div>
+</div>
+
+<div class="faq-item" data-category="cat-lec">
+<div class="faq-question"><div><span class="category-label cat-lec">講義</span>卒業期限や録画視聴期限はいつまでですか。</div></div>
+<div class="faq-answer">各期生・プランの期限については、こちらのページよりご確認ください。
+https://docs.google.com/spreadsheets/d/1ud6aZUW_zON7Z2XGxowMUTKDp0AinM9iC2-kjBhQ2oM/edit#gid=758820197</div>
+</div>
+
+<div class="faq-item" data-category="cat-lec">
+<div class="faq-question"><div><span class="category-label cat-lec">講義</span>卒業条件を教えてください。
+プログラムをすべて受講しきれなくても期限がきたら自動終了になりますか。
+延長などの救済処置などはありますか。</div></div>
+<div class="faq-answer">延長したい方へ向けて、受講延長プラン（1ヶ月単位/サブスク）がございます。
+こちらは受講後半になってから希望者へご案内予定です。
+
+卒業条件は、必須講義の４パートをしっかりと終えていることになりますが、厳密にはありません。
+必須講義４パートの動画視聴、課題提出完了
+が一つの区切りとしていただくとよくて
+今後マイページに進捗が視覚的にわかるように改修予定となっているようです。
+上記が完了すると100%になりますので、取り組み完了できている、とご認識いただきやすくなるかと思います。
+ちなみに期間中に終わっていなくても卒業できないわけではありません。
+途中で終わった感じになるので、受講期間終了後の＋180日の間に少しづつ進められると良いかと思います。
+
+受講期間終了後＋180日はイベントと勉強会参加不可になります。
+厳密には、メンターサポートも受講期間のみなので、終了後〜180日間はご自身での振り返りがメインになります。</div>
+</div>
+
+<div class="faq-item" data-category="cat-lec">
+<div class="faq-question"><div><span class="category-label cat-lec">講義</span>添削依頼した課題について添削完了した旨はどこで確認できますか.</div></div>
+<div class="faq-answer">必須課題については、添付のような感じで確認ができます。
+任意課題は、基本的にテキスト添削の対象外になるので勉強会でFBいただくことで完了となります。</div>
+</div>
+
+<div class="faq-item" data-category="cat-lec">
+<div class="faq-question"><div><span class="category-label cat-lec">講義</span>テキストフィードバックにかかる時間を教えてください。</div></div>
+<div class="faq-answer">目安として3~5営業日ほどかかることをお伝えください。
+可能でしたら
+・デザイナーさんが一つづつ丁寧に確認している
+・添削が返ってきていなくても先に進めて問題ない
+・せっかくなら、その時の課題の応用をしてみてほしい
+→バナートレースであれば、Canvaのテンプレートやピンタレストの画像を使ってトレース
+Figmaなら、実際のサイトをFigmaでワイヤーフレームに落とし込んでみる練習 など
+
+受講生の傾向的に、一気に進められない、少しでも取り組みできていない日が出てくるとモチベダウンしていく声がLINEが届きますので、何度も復習しながら丁寧に取り組みしていきましょうね。といった感じでお伝えください。</div>
+</div>
+
+<div class="faq-item" data-category="cat-lec">
+<div class="faq-question"><div><span class="category-label cat-lec">講義</span>Canva、illustrator、Photoshopの違いを教えてください。</div></div>
+<div class="faq-answer">簡単に違いをお伝えしますと以下のようになります。
+
+Canva：
+オンラインで使える無料のグラフィックデザインツールです。
+バナー以外にも、名刺やPPT、チラシなども作れます
+
+Illustrator：
+主にイラストを描いたり、紙媒体などの制作に強いグラフィックデザインツールです。
+ポストカード、名刺、ロゴなどを作ることができます
+
+Photoshop：
+主に写真を補正・加工に強いツールです。
+バナー、写真加工などができます
+
+何をやりたいかによって使い分けていくのがお勧めですが、まずはCanvaに触れて、どれが楽しいのかを自分で理解してからPS、AIに移行されてもいいかなと思います。</div>
+</div>
+
+<div class="faq-item" data-category="cat-lec">
+<div class="faq-question"><div><span class="category-label cat-lec">講義</span>課題以外のものでCanvaでデザインをしていくときに、柄物の背景を使いたい時は自分でデザインするのですか。</div></div>
+<div class="faq-answer">講師の方がよく使うサイトは下記です。
+・https://unsplash.com/ja
+・https://o-dan.net/ja/
+・https://stock.adobe.com/jp/
+・https://jp.freepik.com/vectors
+「デザイン 商用利用OK フリー素材」＋「イラスト/アイコン/写真」などで検索すると結構たくさん出てきますので、ぜひ受講生にもお伝えください。</div>
+</div>
+
+<div class="faq-item" data-category="cat-lec">
+<div class="faq-question"><div><span class="category-label cat-lec">講義</span>４か月以内に受講が完了できなかったらどうなりますか。</div></div>
+<div class="faq-answer">デメリットをお伝えすると4ヶ月超えてしまうと下記のサポートが使えなくなります。
+・勉強会 / イベント
+・メンター面談
+・課題添削
+マイページは、受講終了後180日間引き続き見れますので、ご自分のペースでゆっくり取り組むことが可能です。</div>
+</div>
+
+<div class="faq-item" data-category="cat-lec">
+<div class="faq-question"><div><span class="category-label cat-lec">講義</span>課題にあるバナートレースだけではなく、反復して練習を重ねたいです。
+他デザインのバリエーションや素材を提供いただくことは可能でしょうか。</div></div>
+<div class="faq-answer">ポートフォリオに掲載する架空案件のバナー制作にも挑戦されることをおすすめします。
+▼ポートフォリオ制作取り組みサイト
+https://nimble-impala-3ed.notion.site/aa7d718646ac48639c429016cdf01af5
+※バナーはCanva、LPはFigmaで制作していただければ大丈夫です。
+
+詳しくはこちら↓
+https://weruby-connect.slack.com/archives/C06MH7KEAA2/p1710302845779119
+
+その他の方法として
+・参考動画のカフェバナーを作る
+・素材はたくさんあるので、いろんなパターンを作る
+などがあります。</div>
+</div>
+
+<div class="faq-item" data-category="cat-lec">
+<div class="faq-question"><div><span class="category-label cat-lec">講義</span>今からHertechの動画が見れなくなった場合どうしたらいいか、不安を感じています。</div></div>
+<div class="faq-answer">受講の動画（マイページ）は、受講期間終了後＋180日間視聴できますので、その間にご自身でマニュアル作り＆ノートにまとめておくと安心です。
+受講終了後もマイページを見られることは初回でお伝えしても忘れている方が多いので定期的にお伝えいただいてもいいかもしれません。</div>
+</div>
+
+<div class="faq-item" data-category="cat-lec">
+<div class="faq-question"><div><span class="category-label cat-lec">講義</span>Hertech卒業後は、動画は見れなくなりますか。</div></div>
+<div class="faq-answer">受講終了後＋180日間（6ヶ月）はマイページの使用が可能ですので、視聴も課題に取り組みもできます。
+（LINEでの質問も可能です。）
+添削や勉強会、面談などはできないのでご注意ください。</div>
+</div>
+
+<div class="faq-item" data-category="cat-lec">
+<div class="faq-question"><div><span class="category-label cat-lec">講義</span>ポートフォリオについてLINEで相談した時に、参考動画をおすすめされました。参考動画の3-1を見ていますが、ペルソナの設定が難しいです。</div></div>
+<div class="faq-answer">ポートフォリオを作るにあたり、まずは依頼書の理解とか配色（トンマナ）などを読み取る力がまだ受講生には足りないので、まずは参考動画をお勧めします。
+（結局ここがクリアできないとポートフォリオ制作もハードルが高くなります）
+
+並行して勉強会かLINEで取り組み方のコツを聞いていただくようお伝えください。</div>
+</div>
+
+<div class="faq-item" data-category="cat-lec">
+<div class="faq-question"><div><span class="category-label cat-lec">講義</span>デザインカンプはそもそもどういうものですか。</div></div>
+<div class="faq-answer">簡単にいうと見本のことです。
+
+▼デザインカンプとは
+https://web-kanji.com/posts/what-is-designcomp</div>
+</div>
+
+<div class="faq-item" data-category="cat-lec">
+<div class="faq-question"><div><span class="category-label cat-lec">講義</span>Figmaが難しくてなかなか進みません。</div></div>
+<div class="faq-answer">Figmaに慣れることでできることが増えます。
+まずは慣れるまでたくさん触ってみるようにお伝えください。
+またFigmaショートカットキーの一覧や使い方について、下記を共有ください。
+
+▼Figmaショートカットキー一覧
+https://noroshi.design/blog/figma-shortcut
+
+▼Figma使い方基礎まとめ
+https://stand-4u.com/web/tool/figma.html</div>
+</div>
+
+<div class="faq-item" data-category="cat-lec">
+<div class="faq-question"><div><span class="category-label cat-lec">講義</span>PCのスペックを教えてください。</div></div>
+<div class="faq-answer">Windows・Mac共に5年以内に製造されたもので、メモリ16GB以上、ストレージ500GB以上のものを推奨しています。</div>
+</div>
+
+<div class="faq-item" data-category="cat-lec">
+<div class="faq-question"><div><span class="category-label cat-lec">講義</span>PCを買った方がいいですか。タブレットでも可能でしょうか。</div></div>
+<div class="faq-answer">受講についてだけでなく、副業といえどお仕事としてWebデザイナーさんを目指すという場合は、PCで作業を行うことが望ましいです。
+案件の中にはPC必須のケースもあります。
+
+タブレットは持ち運びがしやすく、打ち合わせなどで活用しやすいなどのメリットがありますが、タブレットのみの場合、Figmaの操作であったり、Photoshopなどの操作性に制限が出る可能性があります。
+
+Webデザイナーとしてのスキル習得・スキルアップのためにも今の内からPCでの作業に慣れておくことをおすすめいたします。
+
+HerTechで推奨しているPCのスペックは、Windows・Mac共に5年以内に製造されたもので、メモリ16GB以上、ストレージ500GB以上のものとなります。
+
+上記踏まえて、今後目指す目標と合わせてご検討いただくようお伝えください。</div>
+</div>
+
+<div class="faq-item" data-category="cat-lec">
+<div class="faq-question"><div><span class="category-label cat-lec">講義</span>一連の操作を解説した動画 をスマホで見ながら取り組んでいますが、文字が小さくて見づらいです。</div></div>
+<div class="faq-answer">１）Googleのドライブのアプリをダウンロード
+２）操作動画のURLをクリック
+３）スマホの横に倒したら画面も横に倒れるように、ロックを解除
+これで大きくなります。</div>
+</div>
+
+<div class="faq-item" data-category="cat-lec">
+<div class="faq-question"><div><span class="category-label cat-lec">講義</span>取り組みについて、なにがなんだかよくわかりません。</div></div>
+<div class="faq-answer">一つの進め方として下記を参考にしてみてください。
+
+⚫️必須課題は全て取り組む（ここは必須で最優先）
+⚫️その後に、バナーとWebサイトでどっちを極めたいかを受講生に確認する
+⚫️残りの時間がしっかりあるようであれば、参考動画のバナーかWebサイトのどちらか極めたい方を優先的に進めるように伝える
+（もう片方は180日間の動画視聴の期間でやりましょう）
+⚫️やるパートが決まったら、まずはそのパートの動画視聴のみ行い、一通り視聴が終わったら、最初に戻って課題に取り組みするように伝える
+→ 一連の流れがイメージできると取り組みがしやすくなります
+⚫️参考動画は難しいですが、実務に近いため本気でやりたいならやろう！と励ます
+⚫️並行して、クラウドワークスにも挑戦するよう促す</div>
+</div>
+
+<div class="faq-item" data-category="cat-lec">
+<div class="faq-question"><div><span class="category-label cat-lec">講義</span>妊娠による体調不良で予定通り進められません。</div></div>
+<div class="faq-answer">ペース通りに進めるのも大事ですが、特にご懐妊時のご体調のコントロールは自分ではどうにもならないと思いますので、辛い時は無理をしないで休む・できる範囲で進められることを案内してください。</div>
+</div>
+
+<div class="faq-item" data-category="cat-lec">
+<div class="faq-question"><div><span class="category-label cat-lec">講義</span>LPの素材が少なく感じています。他にどこから取ってきたらよいとかありますか。</div></div>
+<div class="faq-answer">講師・スタッフがよく使用するフリー素材のサイトをいくつか共有させていただきます。
+ぜひご活用ください。
+・https://unsplash.com/ja
+・https://o-dan.net/ja/
+・https://stock.adobe.com/jp/
+・https://jp.freepik.com/vectors</div>
+</div>
+
+<div class="faq-item" data-category="cat-lec">
+<div class="faq-question"><div><span class="category-label cat-lec">講義</span>photoshop使えるようになると大丈夫なのでしょうか。Figmaだから難しいのかと考えてしまいます。</div></div>
+<div class="faq-answer">新しいことを一度に極めようとすると、どこから手をつけてよいかわからなくなってしまいがちなので、今はまずご自身が楽しいと思える方を先に集中して取り組んでみてはいかがでしょうか。
+参考になりそうなページを共有させていただきますので、よろしければこちらも活用してみてください。
+
+▼Photoshopおすすめサイト
+【完全保存版】Photoshopはじめに知っておきたいツールについて 全70種類
+https://mirudakedesign.com/2024/01/16/photoshop-28/
+
+＜figmaおすすめサイト＞
+▼Figmaショートカットキー一覧
+https://noroshi.design/blog/figma-shortcut
+
+▼Figma使い方基礎まとめ
+https://stand-4u.com/web/tool/figma.html</div>
+</div>
+
+<div class="faq-item" data-category="cat-lec">
+<div class="faq-question"><div><span class="category-label cat-lec">講義</span>Photoshopとillustrator以外に課金制のソフトを使わなきゃいけない場面は参考動画カリキュラム上ににありますか。</div></div>
+<div class="faq-answer">STUDIOは有料版もありますが、課題は基本無料版で取り組みができます。
+Photoshop、Illustratorのみ課金が必要となりますのでご注意ください。</div>
+</div>
+
+<div class="faq-item" data-category="cat-lec">
+<div class="faq-question"><div><span class="category-label cat-lec">講義</span>カリキュラム2-3：バナー制作時に、文字に色を付ける際に同時選択する方法を教えてください。</div></div>
+<div class="faq-answer">Shiftキーを押しながら変更させたいテキストを全てクリックすると複数選択ができます。
+この状態でカラーの変更や文字の大きさも変更できるので、ぜひお試しください。</div>
+</div>
+
+<div class="faq-item" data-category="cat-lec">
+<div class="faq-question"><div><span class="category-label cat-lec">講義</span>課題提出時のコメントは、どんなことを書けばいいですか。</div></div>
+<div class="faq-answer">コメント欄には
+・気づき（こういうことか、などの発見）
+・覚えたこと（ノートのまとめる代わりにコメント欄使用）
+・意識したこと（前回の添削で、特に意識したこととか感想など）
+などをご記載ください。</div>
+</div>
+
+<div class="faq-item" data-category="cat-lec">
+<div class="faq-question"><div><span class="category-label cat-lec">講義</span>3か月コースの場合、illustrator・Photoshopの習得は難しいですか。</div></div>
+<div class="faq-answer">人によって進捗度合いや取り組みできる時間によって変わってきます。
+一概に言い切れませんが3カ月プランの場合は、時間をしっかり取って取り組みする必要があります。
+
+例えば時間の面で、平日1時間しか取れないのであれば、週末どのくらい時間を割けるかが重要になってくるかと思います。
+1日単位で考えず、スケジュールシートの1日3時間＋参考動画の週ごとのペースもしくは課題の提出日を参考に進めてみるようにしてください。
+
+また、進めていく上でやっぱり難しい、となった場合は、受講終了時の目標から逆算して、受講期間中に何を重点的に取得するのかを一緒に整理していただくと、期間内にすべてのツールが使えなくとも結果として目的に近づけます。</div>
+</div>
+
+<div class="faq-item" data-category="cat-lec">
+<div class="faq-question"><div><span class="category-label cat-lec">講義</span>Week4-2のキャッチコピー・訴求テキストは自分で考えて良いでしょうか。それとも記入例に従って作っていった方が良いでしょうか。</div></div>
+<div class="faq-answer">Week4-2はWeek3-2で考えたキャッチコピーを入れてください。
+訴求テキストは、Week2-1からの情報である「おかわり1杯無料or2buy get1 」を使用しましょう。</div>
+</div>
+
+<div class="faq-item" data-category="cat-lec">
+<div class="faq-question"><div><span class="category-label cat-lec">講義</span>卒業後のLINEはどの程度まで対応可能でしょうか。
+例えば画像を送って簡単なアドバイス等はもらえるのでしょうか。</div></div>
+<div class="faq-answer">基本的に卒業後は質問に対してのサポートになるため、添削・アドバイスは難しいと思っていただけると嬉しいです。
+例えば講義内容への質問、問い合わせは問題なくて、「いい感じにならないけどアドバイスください」は添削になるので難しくなります。</div>
+</div>
+
+<div class="faq-item" data-category="cat-lec">
+<div class="faq-question"><div><span class="category-label cat-lec">講義</span>3-5「デザインカンプ演習」での制作は、3-3・3-4で取り組んだワイヤーフレームをコピーして使って良いのでしょうか（3-5で、新たに1から作った方が良いのでしょうか）</div></div>
+<div class="faq-answer">3-3のワイヤーフレームをコピーしてもらって問題ありません。
+一連の操作動画を見て取り組みするようにお伝えください。</div>
+</div>
+
+<div class="faq-item" data-category="cat-lec">
+<div class="faq-question"><div><span class="category-label cat-lec">講義</span>3-3ワイヤーフレームの書き方のテキストフィードバックに記載のあったURLが無効になっていたため、
+有効なURLを教えてください。</div></div>
+<div class="faq-answer">3-3のよくあるコメントは下記になります。
+https://nimble-impala-3ed.notion.site/3-3-Figma-5aa146dc41b64aa09bb84a97e92ac4bb</div>
+</div>
+
+<div class="faq-item" data-category="cat-lec">
+<div class="faq-question"><div><span class="category-label cat-lec">講義</span>操作感覚を掴む上でワイヤーフレームのトレースはイチから組成する意味では効果を感じていますが、デザインカンプは素材が決まっておりコピペする作業になりがちなので、そこに時間を割くよりオススメな学習方法があれば教えてください。</div></div>
+<div class="faq-answer">トレースの意味をもう一歩踏み込んで理解できるようになるといいかもしれません。
+トレース＝マネするだけはなくて、
+・なぜその位置に配置しているのか
+・テキストの配置とか大きさ、種類、色がなぜそれなのか
+・余白感覚ってどうなの？
+・配置を変えたらどうなるの？
+というようにさらにその先をセットで考えられるようになることが大切です。
+
+デザインカンプであれば、
+・良質なサイトってどんなデザイン？
+・1stViewにどういった情報が詰まっている？
+・それ以降の情報ってどういう提案が多い？
+・どういう配置や見せ方をするとユーザーは飽きずに見れるサイトになる？
+の考え方を染み付かせるためにトレースをする必要があります。
+
+ですので、
+・実際のサイトをワイヤーフレームに直してみる
+・そのワイヤーフレームを元に実際にデザインカンプに起こし直してみる
+とかはかなり勉強になることが多いと思います。
+
+ちなみにFigmaはデザインカンプだけはなくて、バナー制作もできるので「Figmaで何ができるの？」を考えながら取り組みしてみるのをお勧めします。
+
+ちなみに、下記のサイトで扱っている「デザインドリル」はPhotoshop用のものですが、参考になります。
+https://hatsuweb.design/exercise01/</div>
+</div>
+
+<div class="faq-item" data-category="cat-lec">
+<div class="faq-question"><div><span class="category-label cat-lec">講義</span>バナーの架空案件で提供されているブランドロゴに関して、JPEGからPhotoshopを使って白ヌキ加工した上で汎用利用しても大丈夫でしょうか。</div></div>
+<div class="faq-answer">基本ブランドロゴを加工することはできません。（コーポレートカラーを勝手に加工しているようなものです）
+どうしても加工したい場合は、クライアントに許可をとる必要があります。</div>
+</div>
+
+<div class="faq-item" data-category="cat-lec">
+<div class="faq-question"><div><span class="category-label cat-lec">講義</span>画像配置は得意ですがフォント、文字が苦手です。
+インスタで解説されている方の動画などを見て練習していますが、他に良い練習方法ありますか。</div></div>
+<div class="faq-answer">インスタやyoutubeでの解説を見ながら挑戦されることも良いですし、たくさんトレースをしてみるのが良いかなと思います。
+配置や余白の取り方などを意識しながら、とにかくいろいろな種類のトレースをたくさんしてみることが大切です。
+毎回トレースした感想を言語化しながらSNSにアップされている方もいらっしゃいましたので、この方法も是非ご紹介ください。</div>
+</div>
+
+<div class="faq-item" data-category="cat-lec">
+<div class="faq-question"><div><span class="category-label cat-lec">講義</span>2-2について、動画とまったく同じものをCanvaのホワイトボードで整理して画像にしたらいいのでしょうか。もしくは動画を参考に自分でPrintestで似たようなテイストのものを探せばいいのでしょうか。</div></div>
+<div class="faq-answer">2-2は動画と同じように参考画像を集めてくださっても問題ありませんし、他にもっと良い参考画像があればそちらを集めてホワイトボードで整理してもらっても問題ありません。
+特に参考画像は公開している側が非公開にしてしまうこともあるので、動画で紹介している画像データやWebサイトが見つからないケースもあると思います。
+その場合は、参考になりそうな画像をホワイトボードに貼り付けするようにしてみて下さい。</div>
+</div>
+
+<div class="faq-item" data-category="cat-lec">
+<div class="faq-question"><div><span class="category-label cat-lec">講義</span>参考動画はどこから受講していけば良いですか、</div></div>
+<div class="faq-answer">参考動画は、上から順に取り組んでいただくことをお勧めします。
+
+＜Webデザイン準備編＞
+ここでヒアリングやペルソナ、トンマナといったデザインを作っていく上での大切な準備の部分を学びます。
+
+＜Photoshop編＞
+Webデザイン準備編で取り組んだ内容をもとに実際にオリジナルバナーを作成します。
+
+＜LP制作編＞
+ランディングページの準備をしていきます。
+ワイヤーフレームを作ったり、トンマナを準備します。
+
+＜STUDIO編＞
+LP編で準備したものをもとに実際にLPを作成していきます。
+
+まずは必須講座を取り組みながら、得意不得意や何を特に伸ばしたいかなどを検討していき、任意講座に挑戦してみてください。</div>
+</div>
+
+<div class="faq-item" data-category="cat-lec">
+<div class="faq-question"><div><span class="category-label cat-lec">講義</span>パソコンスペック</div></div>
+<div class="faq-answer">＜Webデザインコース＞
+・OS・・・Windows/Mac共に利用可能
+・メモリ・・・16GB以上を推奨
+・ストレージ・・・500GB以上を推奨
+※お持ちのパソコンのストレージが足りない場合は、外付けのハードディスクで対応可能です。
+・製造年数・・・5年以内に製造されたもの
+・カメラ付き（受講期間中の勉強会やイベントなどで使用）
+
+■注意
+・任意講座のPhotoshop/Illustratorのご受講を検討中の方は下記をご参照ください。
+https://helpx.adobe.com/jp/photoshop/system-requirements.html
+
+＜動画編集コース＞
+・OS・・・Windows/Mac共に利用可能
+・メモリ・・・16GB以上を推奨
+・ストレージ・・・500GB以上を推奨
+※お持ちのパソコンのストレージが足りない場合は、外付けのハードディスクで対応可能です。
+・製造年数・・・5年以内に製造されたもの
+・カメラ付き（受講期間中の勉強会やイベントなどで使用）
+
+■注意・Adobe Premiere Proが利用できるパソコンか必ずご確認ください。
+https://helpx.adobe.com/jp/premiere-pro/system-requirements.html</div>
+</div>
+
+
+<div class="faq-item" data-category="cat-career">
+<div class="faq-question"><div><span class="category-label cat-career">キャリア</span>案件獲得に向け、どのようなアドバイスをすればいいか教えてください。</div></div>
+<div class="faq-answer">クラウドソーシングはたくさんの方が活用しているので、がむしゃらに受けるよりは、スモールステップを受講生に対して設定してあげるようにしてください。
+例：
+⚫️ステップ１：案件に応募する
+⚫️ステップ２：案件にコンスタントに応募する（目安は3件以上/週）
+⚫️ステップ３：クライアントから「お気に入り」の星を１つでももらう
+⚫️ステップ４：クライアントからの「お気に入り」の星を３つもらう（もしくはコンスタントに「お気に入り」の星をもらう）
+⚫️ステップ５：採用される
+ーーーーー
+ステップ１、２はスピードの担保、ステップ３、４はクオリティの担保につながります。</div>
+</div>
+
+<div class="faq-item" data-category="cat-career">
+<div class="faq-question"><div><span class="category-label cat-career">キャリア</span>案件獲得サポートとは何でしょうか。</div></div>
+<div class="faq-answer">卒業しても仕事として取り組みするイメージができている状態を目指している。
+より具体的にゴールの設定をして、そこに辿り着くための目標と行動計画を立てていきながら、実際に独り立ちしても問題ない意識作りに当ててもらえたらと思います。
+サポートの内容は以下の通りです。
+具体的には「◎ヶ月後には〜〜円稼げるようになる」であれば、
+・1ヶ月後はどれくらい稼げていると達成できるか
+・そのためにはどんな行動が必要か
+・行動とセットで必要なことは？
+ということを明確にしていきながら、
+・そもそも、どんな分野が良さそうか（バナー？Webサイト？みたいな）
+・実際に使える時間と照らし合わせたら、何からチャレンジすると確実か？
+いきなり金額やレベルの高いものから挑戦しようとする人が多いので、自分の場所を認識することも大切です。</div>
+</div>
+
+<div class="faq-item" data-category="cat-career">
+<div class="faq-question"><div><span class="category-label cat-career">キャリア</span>クラウドワークスの件で質問がある場合も勉強会予約で大丈夫でしょうか。受講後の案件サポートはどうやって予約をするのですか。</div></div>
+<div class="faq-answer">クラウドワークスの内容にもよりますが、勉強会でも面談の中での質問も可能です。
+これは特別何かに予約ではなく、後半の2回あたりの面談でここを対応していただくイメージです。
+とはいえ、明確に「この案件に応募してみたら？」は判断がつきにくいと思いますので
+他のメンターさんもされているように
+・自己紹介の添削
+・いつまでに何件応募する！などの目標設定
+を面談で実施し、具体的な案件の成果物のFBは勉強会と棲み分けてもらえたら大丈夫です。</div>
+</div>
+
+<div class="faq-item" data-category="cat-career">
+<div class="faq-question"><div><span class="category-label cat-career">キャリア</span>案件獲得した方の案件例を教えてください。</div></div>
+<div class="faq-answer">お知り合いからお仕事いただくケースやクラウドソーシングで採用されたケースなど多岐に渡ります。
+お知り合いからお仕事をいただいた方の例として
+・行きつけのネイルサロン
+・知り合いのお店のショップカード
+・Webデザイン勉強中と話していて、SNSのバナー作成を勉強がてら作らせてくださいと話したら依頼してもらえた
+・メニュー表のデザイン
+・SNS運用と並行してバナー制作
+他はインスタグラム経由でご相談が来ている方やコンペに応募したところ、継続案件に相談がきた方などがいらっしゃいます。
+結論、自分で働きかけができてるかどうかがポイントで、上記の方達は自分でかなり行動されています。
+目安としてまずは行動8割、勉強2割の意識で行動してもらうように伝えてみてください。</div>
+</div>
+
+<div class="faq-item" data-category="cat-career">
+<div class="faq-question"><div><span class="category-label cat-career">キャリア</span>育休中に案件で報酬を得たら育児休業給付金はもらえなくなりますか。会社は副業OKです。</div></div>
+<div class="faq-answer">育休給付金についての諸条件は厚労省記載のサイトを確認してください。
+会社が育休中で副業OKの許可を出していることが必要なので確認してもらった方が安心かと思います。
+https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000158500.html#:~:text=１．１%E2%80%8B%E3%81%93%E3%81%A8%E3%80%82,%E3%81%99%E3%82%8B%E3%81%93%E3%81%A8%E3%80%82</div>
+</div>
+
+<div class="faq-item" data-category="cat-career">
+<div class="faq-question"><div><span class="category-label cat-career">キャリア</span>月5万稼ぐにあたって、どのくらいの量をこなせばいいのかわかりません。
+バナー制作はいくらくらいになりますか。</div></div>
+<div class="faq-answer">バナーは消費期限のあるものかつ量産ものなので、1件1000円前後のイメージです。
+特にCanvaの場合、枚数セットで短期納品が多いので、セットでいくらなどのケースが多いかもしれません。
+（以前見たことあった応募案件で1枚300円というのがありました。）
+CWの場合はワーカーさんが多くいらっしゃいますので、ある程度安く提供されているケースが多い傾向にあります。
+
+ある程度目標高く設定されるのであれば、
+・お知り合いなどから依頼してもらう
+・SNSやポートフォリオなどで発信しながら、時々案件の募集があるので応募したりする など
+といったやり方も含めて挑戦されることをお勧めします。</div>
+</div>
+
+<div class="faq-item" data-category="cat-career">
+<div class="faq-question"><div><span class="category-label cat-career">キャリア</span>職場で副業禁止の場合は、クラウドワークスに応募できますか。他に何かできる方法はありますか。</div></div>
+<div class="faq-answer">副業禁止の会社で働かれている方でも、今後を見据えて、無料の案件獲得でスキルや実績を作りに行く方もいらっしゃいます。
+ですので、今すぐに報酬を受け取ることが難しい場合は、
+InstagramやXで募集していたりする無料案件に応募して実績作りを行ってみてください。
+ポートフォリオ作りや練習であれば、架空でお題を出してくれるサイトを活用していただくのがおすすめです。
+
+Daily UI
+https://www.dailyui.co/
+
+ちなみに、20万以下でも住民税は申告必須なのでやめた方が無難です。
+https://www.freee.co.jp/kb/kb-fukugyou/side-job-20-fukugyo/#:~:text=副業で%[…]3ません。</div>
+</div>
+
+<div class="faq-item" data-category="cat-career">
+<div class="faq-question"><div><span class="category-label cat-career">キャリア</span>架空案件に挑戦したいです。</div></div>
+<div class="faq-answer">もし自分で見つけにくい場合は、下記のような架空のお題を出してくれるサイト活用してみてください。
+
+▼Daily UI
+https://www.dailyui.co/
+
+▼デザインお題のまとめnotehttps://note.com/rai_design/n/nd9ca573fc797</div>
+</div>
+
+<div class="faq-item" data-category="cat-career">
+<div class="faq-question"><div><span class="category-label cat-career">キャリア</span>卒業後に転職した人はどんな企業に転職しましたか。
+また転職先でスキルを活かしている方はどれくらいいらっしゃいますか。</div></div>
+<div class="faq-answer">こちらにまとめて公開されていますので、共有してください。
+https://her-tech.jp/?googlelisting&gad_source=1&gclid=Cj0KCQjw9vqyBhCKARIsAIIcLME_fge56dtuLPDpPZlmu1NDjINLB1ynC5xxfKPaMBU_FqttfKxVSt0aAkR8EALw_wcB</div>
+</div>
+
+<div class="faq-item" data-category="cat-career">
+<div class="faq-question"><div><span class="category-label cat-career">キャリア</span>クラウドワークスで案件に応募するのではなく、案件を募集する（待つ）にはどうしたらいいですか。</div></div>
+<div class="faq-answer">Webデザイナーの職種だけでも5万名以上・1ページ30名まで・基本的に評価が高いかつ実績の多い方からの表示になります。
+そのため実績ほぼなしの状態で待っていても閲覧されることは難しく、追加されてもそちらのページからの受注は期待しない方が良いかと思います。
+（何ページ捲れば出てくるのかも不明ですし、自分だったらわざわざ実績のない新人さんを検索して頼むかという話）
+案件獲得したい場合は、簡単な案件に積極的に応募したり、お仕事もらえそうな知人がいないか動いたり、別方法でも頑張ろうね！と伝えてみてください。</div>
+</div>
+
+<div class="faq-item" data-category="cat-career">
+<div class="faq-question"><div><span class="category-label cat-career">キャリア</span>卒業後のスキルアップの方法を教えてください。</div></div>
+<div class="faq-answer">こちら参考までに勉強会講師の方が実際に行なっていること共有いたします。
+
+＜スキルアップ＞
+①Googleなどの検索エンジンで「LP まとめ」など調べ、デザインのインプットをしてください。
+②出てきたデザインを分析してください。（流行りのデザイン、フォントサイズ、配色、構図など）
+③FigmaやCanvaでトレースしてください。
+
+＜行動＞
+⚫️Webデザイナーが集まるコミュニティや交流会に参加し、グループにバナーを送って意見をもらったりしていました。
+⚫️家族や友達などにも意見をもらったりしていました。
+誰かしらに見てもらう環境を作ることが大事です。
+⚫️卒業後の講師を探すのもおすすめです。（とても上達します）
+MENTA（有料）というサイトには、デザイン添削してくれる人がたくさんいます。
+例：1ヶ月バナーのデザインなんでも見ます。（3,000〜5,000円程度）</div>
+</div>
+
+<div class="faq-item" data-category="cat-career">
+<div class="faq-question"><div><span class="category-label cat-career">キャリア</span>案件を募集しているアプリやサイトはクラウドワークス以外にありますか。</div></div>
+<div class="faq-answer">未経験におすすめの案件応募サイトというのは思い当たらないのですが、クラウドワークス以外にココナラ、ランサーズは主流です。
+4-1にある任意課題の冒頭に「クラウドソーシングの活用方法」というまとめサイトがありますので、そちらを共有してください。
+https://nimble-impala-3ed.notion.site/a6e4f55cd14e4a1ba6a4eceeb5709228</div>
+</div>
+
+<div class="faq-item" data-category="cat-career">
+<div class="faq-question"><div><span class="category-label cat-career">キャリア</span>CanvaとPhotoshopどちらのほうが稼げますか。
+また案件獲得や転職はどちらがしやすいですか。</div></div>
+<div class="faq-answer">ツールで稼げる、稼げないを判断する方多いんですが、結局のところ
+・デザインの質が担保できている
+・クライアントの意向をきちんと読み取れている
+・レスが早い、真摯な対応ができている
+ここが大切なので、そこちゃんと担保できるようになろうね、のマインドセットも一緒にお願いします。</div>
+</div>
+
+<div class="faq-item" data-category="cat-career">
+<div class="faq-question"><div><span class="category-label cat-career">キャリア</span>【案件獲得サポート】とありますが具体的に、誰が、どんなことをサポートされるのでしょうか？</div></div>
+<div class="faq-answer">メンターさんと受講生のタイプや希望によって提供内容は異なりますが、下記のサポートをご案内いただいております
+
+ CW（その他クラウドソーシングサービス）の応募サポートがメイン
+ • メンター：実際に応募する流れや、検索の方法についてのレクチャー
+ • メンター：応募件数や実績に繋げるための目標設定と振り返り
+ • 勉強会講師・メンター・運営：勉強会・LINEでの実案件FB（ただし、採用保証ではない）
+ • 勉強会講師・メンター：プロフィールや応募文章の添削
+ • メンター：心構えのレクチャー
+
+ちなみに、事前に配布している資料に、案件獲得サポート3件、と記載していますが、3回はあくまで目安であり、実際のところは回数は細かくカウントしておりません🙇‍♀️
+（期間中に少なくとも3件は挑戦できるであろう、できてほしい目安として記載しています）ので、もっと挑戦しても良いですし、何件分サポートを受けるかは受講生次第になります◎</div>
+</div>
+
+<div class="faq-item" data-category="cat-career">
+<div class="faq-question"><div><span class="category-label cat-career">キャリア</span>転職を考えるうえで、Photoshopやillustratorの受講を今の段階から始めた方がいいでしょうか。</div></div>
+<div class="faq-answer">転職先と何をするかによるかと思いますが、中途採用での転職でしたら
+・Photoshopの操作で基本的なことはできている
+・ポートフォリオが充実している
+は必須になるかと思います。
+
+ただ使える、というよりも自分でオリジナルデザインも考えられる力だったり、編集・加工ができるスキルは必須になるかと思いますので、転職希望の場合は
+・参考動画のPhotoshop編までは必ず終えておくこと
+・ポートフォリオの質も上げておくこと
+をお伝えください。
+
+旧プロダクトで実際に転職した方のポートフォリオも共有していただいているので、下記を共有しておきます。
+https://akndesign.art/：STUDIOで制作https://irooha0047portfolio.studio.site/：STUDIOで制作https://www.resume.id/momo_31/works：RESUMEで制作</div>
+</div>
+
+<div class="faq-item" data-category="cat-career">
+<div class="faq-question"><div><span class="category-label cat-career">キャリア</span>課題で提出した制作物もポートフォリオに加えてよいと認識していますがあってますでしょうか。</div></div>
+<div class="faq-answer">あっております。
+トレースは掲載できませんので、
+・2-3のバナーデザイン
+・3-5のデザインカンプ
+・ポートフォリオ制作の架空案件
+・Canva自習会に参加した場合は、その課題
+こちらは掲載可能となります。</div>
+</div>
+
+<div class="faq-item" data-category="cat-career">
+<div class="faq-question"><div><span class="category-label cat-career">キャリア</span>コンペ応募作品はポートフォリオ掲載しても大丈夫でしょうか。選ばれてないものですが、このあたり見ると掲載可能のような気がしますが、掲載しても問題ないでしょうか。
+https://www.lancers.jp/consultation/detail/6784https://crowdworks.jp/consultation/threads/60</div></div>
+<div class="faq-answer">コンペに応募した作品はクライアントに確認していただいてから、掲載するようにしましょう。
+募集掲載のところに「実績として使えます」といった文言があれば掲載しても問題ありません。</div>
+</div>
+
+<div class="faq-item" data-category="cat-career">
+<div class="faq-question"><div><span class="category-label cat-career">キャリア</span>転職支援</div></div>
+<div class="faq-answer">転職支援は主に外部のパートナーエージェントに引き継ぎます
+・TC Career：https://t-c-career.com/
+・ご紹介求人例：営業(個人、法人)：人材紹介 / メーカー / 金融 など
+その他：販売、サービス職、事務、施工管理、エンジニア など</div>
+</div>
+
+<div class="faq-item" data-category="cat-career">
+<div class="faq-question"><div><span class="category-label cat-career">キャリア</span>転職活動を急ぎたい、カリキュラムが早く終わるので早く転職支援をしてほしい</div></div>
+<div class="faq-answer">2回目のキャリア面談については受講終了の約一カ月前に運営から日程調整のご連絡をし、面談実施となります。
+HerTechからの転職支援（求人紹介）につきましては2回目のキャリア面談実施後、希望者を対象に外部のパートナーエージェントに引き継ぐ形となります。
+早くカリキュラムが終われば転職支援が開始するという事ではないので、その旨を受講生へお伝えいただくようお願いいたします。
+
+また、早期転職希望の場合は受講期間中に人材紹介会社を利用して転職しても問題はないですが、その場合は20％還元の補助金は適用外 となる点もあわせてお伝えください。
+
+今後面談時転職について質問があった場合は
+①「どんな職種・業界を希望しているのか」を丁寧にヒアリング
+②doda・リクナビ等の求人サイトで実際に公開されている募集を一緒に確認し、希望と市場感のすり合わせを行う
+③面談シートの「転職支援記録テンプレート：面談担当者記入」のシートをコピーし、赤く囲っている箇所に、箇条書きで良いので、メモをとっておいてください
+⇒毎回シート作成＆メモの必要はなく、1枚複製したところに、経緯や進捗、傾向などを箇条書きでお願いできると嬉しいです</div>
+</div>
+
+
+<div class="faq-item" data-category="cat-event">
+<div class="faq-question"><div><span class="category-label cat-event">勉強会/イベント</span>イベントの内容（セルフマネジメント初級など）は毎回同ですか。</div></div>
+<div class="faq-answer">講師によって若干ニュアンスが異なりますがイベントの内容は基本同じです。</div>
+</div>
+
+<div class="faq-item" data-category="cat-event">
+<div class="faq-question"><div><span class="category-label cat-event">勉強会/イベント</span>Canva自習は参加にあたって必要なものはありますか（自作したアウトプットは必要でしょうか）</div></div>
+<div class="faq-answer">自習会は特に必要なものはありません。
+毎回お題を用意してその時々によってやり方を変えているのですが、基本的にはCanvaが開けるように準備しておく必要があります。
+その場で質問だったり、講師からのアドバイスがあるので、終わってからご自身で復習してもらうといいかと思います。</div>
+</div>
+
+<div class="faq-item" data-category="cat-event">
+<div class="faq-question"><div><span class="category-label cat-event">勉強会/イベント</span>イベント/勉強参加時についてビデオをミュートにして参加しても大丈夫ですか。</div></div>
+<div class="faq-answer">イベント＆勉強会では講師が受講生の反応を見ているためビデオONでのご参加をお願いしています。</div>
+</div>
+
+<div class="faq-item" data-category="cat-event">
+<div class="faq-question"><div><span class="category-label cat-event">勉強会/イベント</span>web勉強会とイベントは分けて予約できるような機能がありますか。</div></div>
+<div class="faq-answer">イベントと勉強会は別物なので、同時に予約いただいて大丈夫です。
+勉強会だけ制限を設けているのは、闇雲に予約をする人がいるためです。
+基本的には1日1枠を守ってもらいたく、あと必ず参加できる枠で予約していただけるのであれば、先日程も予約いただいて大丈夫です。</div>
+</div>
+
+<div class="faq-item" data-category="cat-event">
+<div class="faq-question"><div><span class="category-label cat-event">勉強会/イベント</span>勉強会をキャンセル待ちにて予約し、キャンセル発生で予約が成立した場合、どのタイミングでその旨案内連絡が届くのでしょうか。枠が出たタイミングで自動的に案内が流れてくるのでしょうか。</div></div>
+<div class="faq-answer">ご認識の通り、キャンセルが出た時点で最初にキャンセル待ちで予約した人に、自動的に割り振りされます。
+先の日程でもご案内ができるようになっているため、すぐに予約を入れられる方も多いのですが、当日直前にキャンセルが相次ぐため、どうしても当日に連絡が入ることがあります。
+
+目安として、実施2時間前になっても連絡がない場合は、キャンセルが出なかったとご認識いただくと安心かと思います。</div>
+</div>
+
+<div class="faq-item" data-category="cat-event">
+<div class="faq-question"><div><span class="category-label cat-event">勉強会/イベント</span>イベントのスケジュール更新のタイミングを教えてください。</div></div>
+<div class="faq-answer">2週間前から予約ツールに表示されるようになっています。</div>
+</div>
+
+<div class="faq-item" data-category="cat-event">
+<div class="faq-question"><div><span class="category-label cat-event">勉強会/イベント</span>PCにカメラがないため、添削会に画面OFFで参加可能でしょうか。</div></div>
+<div class="faq-answer">カメラがない場合は画面OFFでも問題ありませんが、画面共有が必要になる場合がありますので、画面共有の設定を事前にお願いします。</div>
+</div>
+
+<div class="faq-item" data-category="cat-event">
+<div class="faq-question"><div><span class="category-label cat-event">勉強会/イベント</span>勉強会やイベント参加の際、子どもを見ながらでも参加できますか。</div></div>
+<div class="faq-answer">参加可能です。
+実際お子さんと一緒に参加されている方は多いので問題ありません。
+
+添削会については、途中抜けるのは出来る限りご遠慮ください。
+推奨はしませんが、ワークが結構あることをご認識いただいた上であれば問題ありません。</div>
+</div>
+
+<div class="faq-item" data-category="cat-event">
+<div class="faq-question"><div><span class="category-label cat-event">勉強会/イベント</span>お仕事柄、勉強会やイベントの予約が難しいのですが、予約しないことには受けられないので予約して、お仕事入ってしまったら忘れずにキャンセルするしかないかなという状態です。
+何回キャンセルしたら予約出来ないなどありましたでしょうか。</div></div>
+<div class="faq-answer">具体的に回数は決めていませんが、
+・ドタキャンを繰り返す
+・直前にキャンセルする
+などは避けてください。
+なるべくたくさんの方に機会を提供したいので、予定がわかったらすぐにキャンセルするを徹底していただけるのであれば、問題ありません。
+ご自身でキャンセルできるのは前日までになるので、前日までにわかっている場合は、確実にご自身でキャンセルをお願いいたします。</div>
+</div>
+
+<div class="faq-item" data-category="cat-event">
+<div class="faq-question"><div><span class="category-label cat-event">勉強会/イベント</span>担当者が違っても、課題添削のことを勉強会で質問しても問題ないでしょうか。</div></div>
+<div class="faq-answer">問題ございません。
+どういうコメントをしているのかの確認は可能なので、聞きたいことを事前にご準備いただいた上でご参加ください。</div>
+</div>
+
+<div class="faq-item" data-category="cat-event">
+<div class="faq-question"><div><span class="category-label cat-event">勉強会/イベント</span>添削のことで、どうしても添削担当者に直接聞きたいことが出てきた時は、添削担当者が参加している勉強会の枠を案内すること等はできるのでしょうか。</div></div>
+<div class="faq-answer">添削担当者に聞きたい時は、LINEにご一報くださいとお伝えください。（こちらから講師に確認いたします。）</div>
+</div>
+
+<div class="faq-item" data-category="cat-event">
+<div class="faq-question"><div><span class="category-label cat-event">勉強会/イベント</span>勉強会ではココナラやクラウドワークスのプロフィールについての添削も行なっていただけるのでしょうか。</div></div>
+<div class="faq-answer">対応いたしますので、事前にご自身のクラウドソーシングのマイページURLを共有してください。
+もしくは当日画面共有できるようにご準備ください。</div>
+</div>
+
+<div class="faq-item" data-category="cat-event">
+<div class="faq-question"><div><span class="category-label cat-event">勉強会/イベント</span>予約時にフォーム内に記載した相談事項から内容が変更になる可能性がありますが、ご対応可能でしょうか。</div></div>
+<div class="faq-answer">講師が事前確認して準備した上で対応してくださっているため、内容変更の場合は事前にLINEからご連絡ください。
+トレース等のFBであれば、その場でも対応はある程度できるとは思いますが、事前に共有してもらっていた方がスムーズに進めることが出来ます。</div>
+</div>
+
+<div class="faq-item" data-category="cat-event">
+<div class="faq-question"><div><span class="category-label cat-event">勉強会/イベント</span>勉強会の予約は、当日予約可能ですか。</div></div>
+<div class="faq-answer">勉強会は前日の23:59までの予約になります。
+事前に講師が確認をしている関係でそのスケジュールで設定しています。</div>
+</div>
+
+<div class="faq-item" data-category="cat-event">
+<div class="faq-question"><div><span class="category-label cat-event">勉強会/イベント</span>2-3 バナー制作演習の課題添削会は任意課題もみていただけますか。</div></div>
+<div class="faq-answer">課題のみです。
+任意の場合は、勉強会に参加を促してください。</div>
+</div>
+
+<div class="faq-item" data-category="cat-event">
+<div class="faq-question"><div><span class="category-label cat-event">勉強会/イベント</span>予定が読めないため勉強会も予約が出来ない。作成したものをLINEで添削していただくことは可能でしょうか？</div></div>
+<div class="faq-answer">テキストで伝わりにくいとおっしゃる方もいるので、なるべく勉強会に促しください。
+＋
+添削依頼される場合は
+・どんなバナーか
+・意識したこと
+・工夫したこと
+・特に見てほしい点
+をきちんと書いた状態で依頼ください。
+
+また
+・添削にはお時間いただいているので、即日対応は難しいこと
+・依頼は1点でお願いします</div>
+</div>
+
+<div class="faq-item" data-category="cat-event">
+<div class="faq-question"><div><span class="category-label cat-event">勉強会/イベント</span>クラウドワークスなどで案件に挑戦したい時、公式LINE問い合わせでデザイン見てもらったり、講師の人にオンライン勉強会で案件のデザインチェックなどお願いできるのでしょうか。</div></div>
+<div class="faq-answer">勉強会でぜひフィードバックをもらってください。</div>
+</div>
+
+<div class="faq-item" data-category="cat-event">
+<div class="faq-question"><div><span class="category-label cat-event">勉強会/イベント</span>Canva自習について質問です。どんなことをやるのでしょうか。</div></div>
+<div class="faq-answer">canva自習会は、実際のお仕事を想定した流れで、イベントの冒頭でお題が伝えられ、そのお題をその場で作っていきます。
+
+メリットは下記の点です。
+⚫️実質40分ほどでバナーを作っていくため、時間を意識しながら作ることができる
+⚫️他の受講生が作った作品も見ることができる
+⚫️希望者には講師からフィードバックがもらえる
+⚫️完成したものはポートフォリオに掲載できる
+
+自習会の中で6割程度作り込んで、お時間ある時に残りを完成させたら、勉強会でフィードバックをもらう流れがお勧めです。</div>
+</div>
+
+<div class="faq-item" data-category="cat-event">
+<div class="faq-question"><div><span class="category-label cat-event">勉強会/イベント</span>任意課題はすべて添削していただけるのでしょうか。
+また、勉強会でデザインを見ていただいたりアドバイスいただくことは可能でしょうか。</div></div>
+<div class="faq-answer">任意課題は添削対象外なので、フィードバックが必要な場合は、勉強会にご参加いただくようお伝えください。
+勉強会でアドバイスがもらえます。</div>
+</div>
+
+<div class="faq-item" data-category="cat-event">
+<div class="faq-question"><div><span class="category-label cat-event">勉強会/イベント</span>参考動画の実践課題は、添削してもらえますか。勉強会では質問・相談できるのでしょうか。</div></div>
+<div class="faq-answer">テキスト添削はありませんので、勉強会にお越しください。</div>
+</div>
+
+
+<div class="faq-item" data-category="cat-reskill">
+<div class="faq-question"><div><span class="category-label cat-reskill">リスキリング</span>希望者が学生の場合</div></div>
+<div class="faq-answer">・補助事業者への登録時及びキャリア相談対応における初回面談時のタイミングで、企業等と雇用契約を締結していること
+・雇用主の変更を伴う転職を目指していることに当てはまる場合であれば、学生であっても対象となります</div>
+</div>
+
+<div class="faq-item" data-category="cat-reskill">
+<div class="faq-question"><div><span class="category-label cat-reskill">リスキリング</span>受講終了日までに必須カリキュラムが終わっていないが修了証をもらえるか</div></div>
+<div class="faq-answer">流れとしては下記の通り
+①受講終了約1ヵ月前に2回目のキャリア面談の実施のご案内
+②2回目のキャリア面談実施後、「リスキリング修了証専用フォーム」の配布
+③修了証申請フォームを提出（受講終了日までに申請）
+④その内容をもとに受講終了日の翌日以降に修了証を発行
+
+そのため、受講終了日までにカリキュラムが終わっていないと修了証の申請ができないため、修了証はお渡しできない＝還元適用外になります</div>
+</div>
+
+<div class="faq-item" data-category="cat-reskill">
+<div class="faq-question"><div><span class="category-label cat-reskill">リスキリング</span>海外在住者の場合</div></div>
+<div class="faq-answer">・50％の還元については、HerTechへの登録且つキャリア相談の面談時に企業等と雇用契約を締結していて、雇用主の変更を伴う転職を目指している方であれば問題ありません
+・＋20%の追加適用条件を受ける場合は、「日本国内の企業」へ転職する場合に限ります</div>
+</div>
+
+<div class="faq-item" data-category="cat-reskill">
+<div class="faq-question"><div><span class="category-label cat-reskill">リスキリング</span>補助金の交付</div></div>
+<div class="faq-answer">交付金の交付は、受講終了より2ヶ月以内に指定口座への振り込みを予定しています。</div>
+</div>
+
+<div class="faq-item" data-category="cat-reskill">
+<div class="faq-question"><div><span class="category-label cat-reskill">リスキリング</span>面談記録の方法①</div></div>
+<div class="faq-answer">① HerTech面談シートを使用している受講生
+ → 面談記録シート、チェックシートがついているので、そちらを活用してください
+② ジョブカードを使用している受講生 
+ → 原本を複製し、面談記録シート、チェックシートを活用してください</div>
+</div>
+
+<div class="faq-item" data-category="cat-reskill">
+<div class="faq-question"><div><span class="category-label cat-reskill">リスキリング</span>明らかに転職希望ではない場合・フリーランスや副業を検討している場合</div></div>
+<div class="faq-answer">（本来は適用ではないが）転職希望意思ありとして面談を進めてください</div>
+</div>
+
+<div class="faq-item" data-category="cat-reskill">
+<div class="faq-question"><div><span class="category-label cat-reskill">リスキリング</span>修了条件</div></div>
+<div class="faq-answer">Webデザインコース：Webページ制作編5-3 「デザインカンプ制作演習」まで
+Webサイト制作コース：応用編サイト公開20-6 「サイト公開方法」まで
+動画編集コース：コスメYouTube編12-2 「動画を納品しよう」まで</div>
+</div>
+
+<div class="faq-item" data-category="cat-reskill">
+<div class="faq-question"><div><span class="category-label cat-reskill">リスキリング</span>誓約書の提出</div></div>
+<div class="faq-answer">キャリア面談時の冒頭に必ず回収をお願いします。
+また、受講生の面談参加方法に応じて運用を変えてください。
+① PCで参加の場合
+ ┗ ZoomのチャットにURLを送付し、その場で記載してもらう 
+ ┗ 回答確認ができたらヒアリングに入る
+② スマホで参加の場合
+ ┗ 手元にPCある場合はZoomのチャットにURLを送付し、その場で記入してもらう
+ ┗ 難しい場合は、面談担当者が画面共有し、読み上げと共に代理記入する</div>
+</div>
+
+<div class="faq-item" data-category="cat-reskill">
+<div class="faq-question"><div><span class="category-label cat-reskill">リスキリング</span>教育訓練給付金等の別の支援策と併用</div></div>
+<div class="faq-answer">国が支出する他の制度との併用はできません。
+そのため、補助事業者は、本補助事業で支援を受ける個人に対して、国が支出する他の制度に関する証明書（教育訓練修了証明書等）を発行できません。
+※ただし、過去に教育訓練給付金制度を利用した場合は、経過年数によらず、本事業の対象となり得ます。</div>
+</div>
+
+<div class="faq-item" data-category="cat-reskill">
+<div class="faq-question"><div><span class="category-label cat-reskill">リスキリング</span>契約時のお名前とキャリア面談申し込み時でお名前が異なる（受講期間中に姓が変更となった場合 など）</div></div>
+<div class="faq-answer">公的な機関が発行した氏名変更が確認できる証憑（「旧姓」「新姓」が確認できる運転免許証の裏面や住民票の写し、戸籍謄本等）が必要となります。
+変更になったタイミングで速やかに提出いただくようお伝えください。</div>
+</div>
+
+<div class="faq-item" data-category="cat-reskill">
+<div class="faq-question"><div><span class="category-label cat-reskill">リスキリング</span>リスキリング経費</div></div>
+<div class="faq-answer">個人がリスキリングのための講座等を受講する際の費用の負担軽減費用として、補助事業者が個人に対して支払いを行うリスキリング経費は、個人にとっての一時所得となります。</div>
+</div>
+
+<div class="faq-item" data-category="cat-reskill">
+<div class="faq-question"><div><span class="category-label cat-reskill">リスキリング</span>リスキリングの適用条件</div></div>
+<div class="faq-answer">① 支援開始時に在職者であること（雇用されている状態であること） 
+※個人事業主、フリーランス、無職の方は対象外
+② 雇用主が変更となる転職を希望していること
+③ 指定カリキュラムを完了し、修了証を受け取っていること
+ーーー
+上記条件が当てはまって、該当のカリキュラム完了していると受講終了後に50%還元される
+★還元のタイミングは受講終了から約2〜3ヶ月程度で指定口座にお振込を予定しています</div>
+</div>
+
+<div class="faq-item" data-category="cat-reskill">
+<div class="faq-question"><div><span class="category-label cat-reskill">リスキリング</span>面談内容</div></div>
+<div class="faq-answer">① キャリア相談：
+・キャリアの棚卸し（経験・スキル）
+・キャリアゴールの設定
+・スキルの棚卸し
+・不足スキルの特定
+・リスキリング講座の検討
+・その他の確認事項
+・本人希望
+・懸念 など
+
+② 転職支援：転職準備支援、職業紹介を主に行います 
+・転職理由と目的 
+・希望条件 
+・強み
+・弱み（自己評価および面談担当者所感） 
+・求人紹介と所感 
+・今後のアクションプラン など</div>
+</div>
+
+<div class="faq-item" data-category="cat-reskill">
+<div class="faq-question"><div><span class="category-label cat-reskill">リスキリング</span>在籍証明書の提出</div></div>
+<div class="faq-answer">在籍証明は、+20%の転職成功をした時に提出が必要になる書類です。
+ただし、どのタイミングで回収するかは現在オペレーションチームが設計中なので、まだ確定はしていないのですが決まり次第お伝えいたします。
+ご質問があった場合は
+・転職をしてから必要となる書類なので現時点では回収しません
+・回収が必要になるタイミングでオペレーション担当者から連絡が入ります
+とお伝えください。</div>
+</div>
+
+<div class="faq-item" data-category="cat-reskill">
+<div class="faq-question"><div><span class="category-label cat-reskill">リスキリング</span>リスキリング提供開始の定義</div></div>
+<div class="faq-answer">「リスキリング提供開始」は、明確な受講開始日が決まっている講座の場合はその受講開始日が適用されると考えられますが、その前提として「キャリア相談」が完了している必要があります。
+キャリア相談を通じて個人のリスキリング計画が策定され、具体的な講座が決定した後、その講座の「受講開始日」がリスキリング提供の具体的なスタート地点となりますそのため、受講開始前日までに面談を実施するようにしてください。</div>
+</div>
+
+<div class="faq-item" data-category="cat-reskill">
+<div class="faq-question"><div><span class="category-label cat-reskill">リスキリング</span>受講期間中に転職を複数した場合に+20%の追加適用が認められるか</div></div>
+<div class="faq-answer">例：現在在籍している会社を８月いっぱいで退社し、一旦自分で探した会社に転職してHerTechで学びながら、今回の事業の20%還元対象となる転職を目指したい
+
+結論として「問題はない」
+・追加の20％の負担軽減の対象となるためには、補助事業における転職支援を通じて転職完了し、その後１年間継続的に就業されたことが確認できる必要がある
+・現在の会社を退社し、一旦別の会社に転職した後、さらに今回の事業の対象となる転職を目指す場合でも、上記要件を満たす限りにおいて問題なし</div>
+</div>
+
+<div class="faq-item" data-category="cat-reskill">
+<div class="faq-question"><div><span class="category-label cat-reskill">リスキリング</span>リスキリングの追加適用条件（+20%の還元）</div></div>
+<div class="faq-answer">上記に加え、下記を満たせば適用となる
+・HerTechからの紹介で転職している・転職後、1年在籍している
+・フォローアップ面談を受けている上記を満たした場合に+20%が還元される
+★本人確認などの書類を別途提出いただく必要あり</div>
+</div>
+
+<div class="faq-item" data-category="cat-reskill">
+<div class="faq-question"><div><span class="category-label cat-reskill">リスキリング</span>面談記録の方法②</div></div>
+<div class="faq-answer">都度メモを取るのが大変な場合は、議事録アプリを活用しても問題ありません。
+他の方法として
+・Zoomの文字起こし
+・字幕機能を使い、テキストデータをダウンロード＞chatGTP に正しい日本語で要約し直してと指示する方法
+・録画データをLINE WORKS AiNoteにアップ＞音声データ記録に変換＞chatGTPに正しい日本語で要約し直してと指示する方法
+がありますので、やりやすい方法で効率的に対応ください。
+
+※chatGTPが無料版の場合、動画データからの議事録作成が厳しいので、Zoomのテキストデータを使う方法がおすすめ
+※テキストデータであればGeminiでも議事録作成が可能</div>
+</div>
+
+<div class="faq-item" data-category="cat-reskill">
+<div class="faq-question"><div><span class="category-label cat-reskill">リスキリング</span>最大70%の還元適用になる期間</div></div>
+<div class="faq-answer">・個人への支援は2027年3月31日までですので、ここまでに転職が成功している必要があります
+・また2028年3月31日時点で1年以上の在籍確認とフォローアップ面談の実施完了が必須になります</div>
+</div>
+
+<div class="faq-item" data-category="cat-reskill">
+<div class="faq-question"><div><span class="category-label cat-reskill">リスキリング</span>キャリアゴールの設定</div></div>
+<div class="faq-answer">おそらく大半の方がゴールの設定がふわっとしているため、下記を参考に進めていただければと思います。
+・明確に決まっている人（転職めっちゃ希望している人）は職種・業界の深掘り
+・なんだかふわっとしている人（あわよくば転職、なんなら今の環境変えられたらいいな、の人）は「どういう働き方をしたいか」の言語化</div>
+</div>
+
+<div class="faq-item" data-category="cat-reskill">
+<div class="faq-question"><div><span class="category-label cat-reskill">リスキリング</span>面談回数</div></div>
+<div class="faq-answer">キャリア相談対応段階と転職支援段階で合わせて２回以上（１回当たり30分以上）直接対話する形式での面談を実施する必要があります。
+受講終了1ヶ月前を目安に「転職支援面談」を実施するようにしてください。</div>
+</div>
+
+
+        <div id="no-result">
+            <p>お探しの質問は見つかりませんでした。<br>検索条件を変更するか、お問い合わせください。</p>
+        </div>
+        
+        <div class="footer">
+            <p>回答内容に誤りや変更がある場合や、追加してほしい内容がある場合は、<a href="https://docs.google.com/forms/d/e/1FAIpQLScsov9n8Na63XoNScAH-qJOkXAtlq9ElRlYlU8p8PxbSX8qNw/viewform?usp=publish-editor" target="_blank">修正依頼フォーム</a>から報告をお願いします。</p>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const searchInput = document.getElementById('searchInput');
+            const faqItems = document.querySelectorAll('.faq-item');
+            const noResult = document.getElementById('no-result');
+            const filterBtns = document.querySelectorAll('.filter-btn');
+
+            // 1. URLを自動リンク化
+            document.querySelectorAll('.faq-answer').forEach(el => {
+                el.innerHTML = el.innerHTML.replace(
+                    /(https?:\/\/[\w/:%#\$&\?\(\)~\.=\+\-]+)/g, 
+                    '<a href="$1" target="_blank">$1</a>'
+                );
+            });
+
+            // 2. コピーボタンの追加と動作
+            faqItems.forEach(item => {
+                const answerDiv = item.querySelector('.faq-answer');
+                
+                // コピーボタン作成
+                const copyBtn = document.createElement('button');
+                copyBtn.className = 'copy-btn';
+                copyBtn.innerHTML = '📋 回答をコピー';
+                
+                // コピー動作
+                copyBtn.addEventListener('click', (e) => {
+                    e.stopPropagation(); // アコーディオン開閉を防ぐ
+                    const textToCopy = answerDiv.innerText.replace('📋 回答をコピー', '').trim();
+                    
+                    navigator.clipboard.writeText(textToCopy).then(() => {
+                        copyBtn.innerHTML = '✅ コピーしました';
+                        copyBtn.classList.add('copied');
+                        setTimeout(() => {
+                            copyBtn.innerHTML = '📋 回答をコピー';
+                            copyBtn.classList.remove('copied');
+                        }, 2000);
+                    });
+                });
+                
+                answerDiv.appendChild(copyBtn);
+            });
+
+            // 3. アコーディオン開閉
+            faqItems.forEach(item => {
+                item.querySelector('.faq-question').addEventListener('click', () => {
+                    item.classList.toggle('active');
+                });
+            });
+
+            // 4. カテゴリフィルタ機能
+            filterBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    // ボタンの見た目更新
+                    filterBtns.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    
+                    const targetCat = btn.getAttribute('data-cat');
+                    searchInput.value = ''; // 検索窓クリア
+                    
+                    let hasResult = false;
+                    faqItems.forEach(item => {
+                        if (targetCat === 'all' || item.getAttribute('data-category') === targetCat) {
+                            item.style.display = 'block';
+                            hasResult = true;
+                        } else {
+                            item.style.display = 'none';
+                        }
+                    });
+                    noResult.style.display = hasResult ? 'none' : 'block';
+                });
+            });
+
+            // 5. リアルタイム検索
+            searchInput.addEventListener('input', (e) => {
+                // 検索時は「すべて表示」状態に戻す
+                filterBtns.forEach(b => b.classList.remove('active'));
+                document.querySelector('.filter-btn[data-cat="all"]').classList.add('active');
+
+                const searchText = e.target.value.toLowerCase().replace(/\s+/g, ' ');
+                const searchWords = searchText.split(' ');
+                let hasResult = false;
+
+                faqItems.forEach(item => {
+                    const text = item.innerText.toLowerCase();
+                    const isMatch = searchWords.every(word => text.includes(word));
+                    
+                    if (isMatch) {
+                        item.style.display = 'block';
+                        hasResult = true;
+                    } else {
+                        item.style.display = 'none';
+                    }
+                });
+
+                noResult.style.display = hasResult ? 'none' : 'block';
+            });
+        });
+    </script>
+</body>
+</html>
